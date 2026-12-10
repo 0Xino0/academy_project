@@ -2,6 +2,7 @@
 
 namespace App\Exceptions;
 
+use Illuminate\Auth\AuthenticationException;
 use Illuminate\Foundation\Exceptions\Handler as ExceptionHandler;
 use Illuminate\Http\JsonResponse;
 use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
@@ -11,17 +12,26 @@ class Handler extends ExceptionHandler
 {
     protected function shouldReturnJson($request, Throwable $e)
     {
-        return $request->is('api/*') || parent::shouldReturnJson($request, $e);
+        return $request->is('api', 'api/*') || parent::shouldReturnJson($request, $e);
+    }
+
+    protected function unauthenticated($request, AuthenticationException $exception)
+    {
+        if ($request->is('api', 'api/*') && $exception->getMessage() === 'Unauthenticated.') {
+            return response()->json(['message' => __('api.unauthenticated')], 401);
+        }
+
+        return parent::unauthenticated($request, $exception);
     }
 
     protected function prepareJsonResponse($request, Throwable $e): JsonResponse
     {
         $status = $e instanceof HttpExceptionInterface ? $e->getStatusCode() : 500;
 
-        if ($request->is('api/*') && $status >= 500 && $status < 600) {
+        if ($request->is('api', 'api/*') && $status >= 500 && $status < 600) {
             return response()->json([
                 'status' => false,
-                'message' => 'Server Error',
+                'message' => __('api.server_error'),
             ], $status, $e instanceof HttpExceptionInterface ? $e->getHeaders() : []);
         }
 
