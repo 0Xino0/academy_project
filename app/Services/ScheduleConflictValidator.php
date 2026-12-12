@@ -31,13 +31,13 @@ class ScheduleConflictValidator
             $slot = WeeklySchedule::slot($existing);
             if ($slot === null) {
                 throw ValidationException::withMessages([
-                    'schedule' => 'An existing schedule has invalid times. Correct it before adding an overlapping schedule.',
+                    'schedule' => __('api.invalidExistingSchedule'),
                 ]);
             }
             // Half-open intervals allow a lesson to start exactly when the previous one ends.
             if (WeeklySchedule::overlaps($slot, $data)) {
                 throw ValidationException::withMessages([
-                    'schedule' => 'The time overlaps another schedule for this class or teacher.',
+                    'schedule' => __('api.scheduleOverlap'),
                 ]);
             }
         }

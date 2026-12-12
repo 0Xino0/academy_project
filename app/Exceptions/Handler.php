@@ -27,15 +27,33 @@ class Handler extends ExceptionHandler
     protected function prepareJsonResponse($request, Throwable $e): JsonResponse
     {
         $status = $e instanceof HttpExceptionInterface ? $e->getStatusCode() : 500;
+        $api = $request->is('api', 'api/*');
 
-        if ($request->is('api', 'api/*') && $status >= 500 && $status < 600) {
+        if ($api && $status >= 500 && $status < 600) {
             return response()->json([
                 'status' => false,
                 'message' => __('api.server_error'),
             ], $status, $e instanceof HttpExceptionInterface ? $e->getHeaders() : []);
         }
 
-        return parent::prepareJsonResponse($request, $e);
+        $response = parent::prepareJsonResponse($request, $e);
+        if ($api && app()->getLocale() === 'fa') {
+            $key = match ($status) {
+                401 => 'api.unauthenticated',
+                403 => 'api.forbidden',
+                404 => 'api.notFound',
+                405 => 'api.methodNotAllowed',
+                429 => 'api.tooManyRequests',
+                default => null,
+            };
+            if ($key !== null) {
+                $data = $response->getData(true);
+                $data['message'] = __($key);
+                $response->setData($data);
+            }
+        }
+
+        return $response;
     }
 
     /**

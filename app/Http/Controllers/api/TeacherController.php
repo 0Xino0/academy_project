@@ -17,7 +17,7 @@ class TeacherController extends Controller
     public function index()
     {
         return $this->peopleResponse(fn () => response()->json([
-            'status' => true, 'message' => 'Teachers retrieved successfully',
+            'status' => true, 'message' => __('api.teacherList'),
             'data' => Teacher::with('user')->orderBy('id')->get(),
         ]));
     }
@@ -27,7 +27,7 @@ class TeacherController extends Controller
         return $this->peopleResponse(function () use ($id) {
             $teacher = Teacher::with('user')->findOrFail($id);
             $this->authorize('view', $teacher);
-            return response()->json(['status' => true, 'message' => 'Teacher retrieved successfully', 'data' => $teacher]);
+            return response()->json(['status' => true, 'message' => __('api.teacherDetails'), 'data' => $teacher]);
         });
     }
 
@@ -38,7 +38,7 @@ class TeacherController extends Controller
             $this->authorize('update', $teacher);
             $data = $request->validate(['salary' => 'required|integer|min:0']);
             return response()->json([
-                'status' => true, 'message' => 'Teacher salary updated successfully',
+                'status' => true, 'message' => __('api.teacherSalaryUpdated'),
                 'data' => $this->accounts->updateTeacherProfile($teacher, $data),
             ]);
         });
@@ -55,7 +55,7 @@ class TeacherController extends Controller
                 'degree' => 'sometimes|nullable|string|max:255',
             ]);
             return response()->json([
-                'status' => true, 'message' => 'Teacher information updated successfully',
+                'status' => true, 'message' => __('api.teacherUpdated'),
                 'data' => $this->accounts->updateTeacherProfile($teacher, $data),
             ]);
         });
@@ -65,7 +65,7 @@ class TeacherController extends Controller
     {
         return $this->peopleResponse(function () use ($id) {
             $this->accounts->deleteTeacherProfile(Teacher::findOrFail($id));
-            return response()->json(['status' => true, 'message' => 'Teacher profile deactivated; records retained.', 'error' => null]);
+            return response()->json(['status' => true, 'message' => __('api.teacherDeactivated'), 'error' => null]);
         });
     }
 }

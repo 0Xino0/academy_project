@@ -42,7 +42,7 @@ class AcademicDeletionService
             // Class creation/edit also locks this course before assigning it.
             $course = Course::whereKey($id)->lockForUpdate()->firstOrFail();
             if ($course->classes()->whereNotIn('term_id', $termIds)->exists()) {
-                throw ValidationException::withMessages(['course' => 'The course changed while deletion was being prepared. Reload and try again.']);
+                throw ValidationException::withMessages(['course' => __('api.courseChangedBeforeDeletion')]);
             }
             $this->archiveClasses($course->classes()->orderBy('id')->pluck('id')->all());
             if (! $course->delete()) throw new RuntimeException('Course archive was not saved.');

@@ -20,7 +20,7 @@ trait HandlesEnrollmentResponses
             throw $e;
         } catch (Throwable $e) {
             report($e);
-            return response()->json(['status' => false, 'message' => 'The academy request could not be completed.'], 500);
+            return response()->json(['status' => false, 'message' => __('api.enrollmentRequestFailed')], 500);
         }
     }
 }

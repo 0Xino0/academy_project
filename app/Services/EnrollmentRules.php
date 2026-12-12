@@ -17,10 +17,10 @@ class EnrollmentRules
     {
         $registrations = Registration::withTrashed()->where('student_id', $student->id)->get(['id']);
         if (Registration::withTrashed()->whereIn('id', $registrations->modelKeys())->whereHas('class', fn ($query) => $query->whereNull('classes.deleted_at'))->whereDoesntHave('debt')->exists()) {
-            throw new EnrollmentConflict('missing_billing_record', 'An earlier enrollment has no billing record. Contact the academy.');
+            throw new EnrollmentConflict('missing_billing_record', __('api.missingPreviousBill'));
         }
         if (Debt::whereIn('registration_id', $registrations->modelKeys())->where('remaining', '>', 0)->exists()) {
-            throw new EnrollmentConflict('outstanding_debt', 'Settle all previous debt before enrolling in another class.');
+            throw new EnrollmentConflict('outstanding_debt', __('api.outstandingDebt'));
         }
     }
 
@@ -29,20 +29,20 @@ class EnrollmentRules
         $today = now()->toDateString();
         if (! $class->term?->is_active || $class->term->trashed() || ! $class->course || $class->course->trashed()
             || ! $class->teacher?->user || $class->teacher->user->trashed()) {
-            throw new EnrollmentConflict('class_unavailable', 'This class or its teacher is not available for enrollment.');
+            throw new EnrollmentConflict('class_unavailable', __('api.classUnavailable'));
         }
         if (! $class->startRegistration_Date || ! $class->endRegistration_Date
             || $today < $class->startRegistration_Date || $today > $class->endRegistration_Date) {
-            throw new EnrollmentConflict('registration_closed', 'The registration window is not open.');
+            throw new EnrollmentConflict('registration_closed', __('api.registrationClosed'));
         }
         if ($class->start_date <= $today) {
-            throw new EnrollmentConflict('class_started', 'This class has already started.');
+            throw new EnrollmentConflict('class_started', __('api.classStarted'));
         }
         if ($class->registrations()->count() >= $class->capacity) {
-            throw new EnrollmentConflict('class_full', 'This class is full.');
+            throw new EnrollmentConflict('class_full', __('api.classFull'));
         }
         if ($class->schedules->isEmpty()) {
-            throw new EnrollmentConflict('schedule_unavailable', 'The class schedule is not yet available.');
+            throw new EnrollmentConflict('schedule_unavailable', __('api.scheduleUnavailable'));
         }
         foreach ($class->schedules as $schedule) {
             $this->validTimes($schedule);
@@ -58,7 +58,7 @@ class EnrollmentRules
     {
         $slot = WeeklySchedule::slot($schedule);
         if ($slot === null) {
-            throw new EnrollmentConflict('schedule_unavailable', 'A class schedule needs correction by the academy.');
+            throw new EnrollmentConflict('schedule_unavailable', __('api.scheduleNeedsCorrection'));
         }
         return [$slot['start_time'], $slot['end_time']];
     }

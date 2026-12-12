@@ -20,7 +20,7 @@ abstract class AccessControlRequest extends FormRequest
             // Validation can query storage before the controller's response handler runs.
             report($error);
             throw new HttpResponseException(response()->json([
-                'status' => false, 'message' => 'Unable to process the access control request.',
+                'status' => false, 'message' => __('api.accessRequestFailed'),
             ], 500));
         }
     }

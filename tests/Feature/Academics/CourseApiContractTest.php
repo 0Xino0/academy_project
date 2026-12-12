@@ -18,6 +18,22 @@ class CourseApiContractTest extends AcademicTestCase
             ->assertJsonPath('data.0.id', $course->id)->assertJsonPath('data.0.description', null);
     }
 
+    public function test_course_messages_and_validation_follow_the_request_language(): void
+    {
+        $this->actingAs($this->account('manager'), 'api');
+        $course = Course::create(['title' => 'English', 'level' => 'Beginner']);
+
+        $this->getJson('/api/v1/courses/'.$course->id, ['Accept-Language' => 'fa'])
+            ->assertOk()->assertJsonPath('message', 'اطلاعات دوره دریافت شد.')
+            ->assertJsonPath('data.title', 'English')->assertJsonPath('data.level', 'Beginner');
+
+        $this->getJson('/api/v1/courses/'.$course->id, ['Accept-Language' => 'en'])
+            ->assertOk()->assertJsonPath('message', 'Course retrieved successfully');
+
+        $this->postJson('/api/v1/courses', ['title' => 'English', 'level' => 'Unknown'], ['Accept-Language' => 'fa'])
+            ->assertUnprocessable()->assertJsonPath('errors.level.0', 'سطح انتخاب‌شده معتبر نیست.');
+    }
+
     public function test_course_create_read_update_delete_use_the_same_success_key(): void
     {
         $this->actingAs($this->account('manager'), 'api');

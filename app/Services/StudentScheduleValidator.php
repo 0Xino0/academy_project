@@ -32,7 +32,7 @@ class StudentScheduleValidator
         if ($studentIds === []) return;
         $class->load('schedules');
         if ($class->schedules->isEmpty()) {
-            throw new EnrollmentConflict('schedule_unavailable', 'The class needs a timetable for its enrolled students.');
+            throw new EnrollmentConflict('schedule_unavailable', __('api.enrolledClassNeedsSchedule'));
         }
         $slots = $class->schedules->map(fn ($schedule) => $this->slot($schedule));
         $memberships = Registration::whereIn('student_id', $studentIds)->where('class_id', '!=', $class->id)
@@ -47,7 +47,7 @@ class StudentScheduleValidator
                 // Existing classes may be repaired one by one; a missing timetable has no actual lesson to collide with.
                 // New enrollment still requires the other timetables to be available.
                 if ($allowMissingPeerSchedules) continue;
-                throw new EnrollmentConflict('schedule_unavailable', 'Another enrolled class has no timetable. Correct it before changing overlapping class dates or schedules.');
+                throw new EnrollmentConflict('schedule_unavailable', __('api.otherClassNeedsSchedule'));
             }
             $start = max($class->start_date, $other->start_date);
             $end = min($class->end_date, $other->end_date);
@@ -55,7 +55,7 @@ class StudentScheduleValidator
                 $existing = $this->slot($schedule);
                 foreach ($slots as $proposed) {
                     if (WeeklySchedule::overlaps($proposed, $existing) && WeeklySchedule::occursBetween($start, $end, $proposed['day_of_week'])) {
-                        throw new EnrollmentConflict('schedule_conflict', 'This timetable overlaps another active enrollment of a student in this class.');
+                        throw new EnrollmentConflict('schedule_conflict', __('api.studentScheduleConflict'));
                     }
                 }
             }
@@ -65,7 +65,7 @@ class StudentScheduleValidator
     private function slot($schedule): array
     {
         $slot = WeeklySchedule::slot($schedule);
-        if ($slot === null) throw new EnrollmentConflict('schedule_unavailable', 'An enrolled class has an invalid timetable. Correct it before continuing.');
+        if ($slot === null) throw new EnrollmentConflict('schedule_unavailable', __('api.invalidEnrollmentSchedule'));
         return $slot;
     }
 }

@@ -19,10 +19,10 @@ class TermService
                     $classes = $term->classes()->orderBy('id')->lockForUpdate()->get(['id', 'start_date', 'end_date']);
                     foreach ($classes as $class) {
                         if ($data['start_date'] > $class->start_date) {
-                            throw ValidationException::withMessages(['start_date' => 'The term must include the start dates of all its classes.']);
+                            throw ValidationException::withMessages(['start_date' => __('api.termStartIncludesClasses')]);
                         }
                         if ($data['end_date'] < $class->end_date) {
-                            throw ValidationException::withMessages(['end_date' => 'The term must include the end dates of all its classes.']);
+                            throw ValidationException::withMessages(['end_date' => __('api.termEndIncludesClasses')]);
                         }
                     }
                 }
@@ -34,7 +34,7 @@ class TermService
                 return $term;
             });
         } catch (UniqueConstraintViolationException $e) {
-            throw ValidationException::withMessages(['season' => 'A term already exists for this year and season.']);
+            throw ValidationException::withMessages(['season' => __('api.duplicateTerm')]);
         }
     }
 }

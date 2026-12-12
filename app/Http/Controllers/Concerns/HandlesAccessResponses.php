@@ -14,12 +14,12 @@ trait HandlesAccessResponses
         try {
             return $action();
         } catch (ModelNotFoundException $error) {
-            return response()->json(['status' => false, 'message' => 'Access control record not found.'], 404);
+            return response()->json(['status' => false, 'message' => __('api.accessNotFound')], 404);
         } catch (ValidationException | AuthorizationException $error) {
             throw $error;
         } catch (Throwable $error) {
             report($error);
-            return response()->json(['status' => false, 'message' => 'Unable to process the access control request.'], 500);
+            return response()->json(['status' => false, 'message' => __('api.accessRequestFailed')], 500);
         }
     }
 }

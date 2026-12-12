@@ -22,7 +22,7 @@ class PaymentService
             $debt = Debt::whereKey($debt->id)->lockForUpdate()->firstOrFail();
             $cents = Money::cents($amount);
             if ($cents <= 0 || $cents > Money::cents($debt->remaining)) {
-                throw ValidationException::withMessages(['amount' => 'Payment must be positive and cannot exceed the remaining debt.']);
+                throw ValidationException::withMessages(['amount' => __('api.paymentOutOfRange')]);
             }
             $payment = new Payment(['debt_id' => $debt->id, 'amount' => Money::decimal($cents), 'paid_at' => now()->toDateString()]);
             if (! $payment->save()) throw new RuntimeException('The payment could not be saved.');

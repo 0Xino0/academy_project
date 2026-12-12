@@ -30,7 +30,7 @@ class GradeService
                 ->orderBy('student_id')->lockForUpdate()->pluck('student_id')->all();
             foreach ($entries as $index => $entry) {
                 if (! $students->contains('id', $entry['student_id']) || ! in_array((int) $entry['student_id'], $members)) {
-                    throw ValidationException::withMessages(["grades.$index.student_id" => 'Select an active student enrolled in this class.']);
+                    throw ValidationException::withMessages(["grades.$index.student_id" => __('api.activeStudentRequired')]);
                 }
             }
             $saved = collect();

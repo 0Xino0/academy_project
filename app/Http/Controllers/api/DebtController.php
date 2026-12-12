@@ -34,7 +34,7 @@ class DebtController extends Controller
 
     private function listing($debts)
     {
-        return response()->json(['status' => true, 'message' => 'Debts retrieved successfully', 'data' => $debts,
+        return response()->json(['status' => true, 'message' => __('api.debtList'), 'data' => $debts,
             'original_total' => Money::decimal($debts->sum(fn ($debt) => Money::cents($debt->amount))),
             'remaining_debt' => Money::decimal($debts->sum(fn ($debt) => Money::cents($debt->remaining))),
             'paid_debt' => Money::decimal($debts->sum(fn ($debt) => Money::cents($debt->paid_amount))),

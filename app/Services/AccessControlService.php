@@ -42,7 +42,7 @@ class AccessControlService
         return $this->write(function () use ($data, $id) {
             $role = $id === null ? new Role(['guard_name' => 'api']) : $this->role($id, true);
             if ($role->exists && in_array($role->name, self::CORE_ROLES, true) && $role->name !== $data['name']) {
-                throw ValidationException::withMessages(['role' => 'Core application roles cannot be renamed.']);
+                throw ValidationException::withMessages(['role' => __('api.coreRoleCannotRename')]);
             }
             $role->name = $data['name'];
             if (! $role->save()) throw new RuntimeException('The role could not be saved.');
@@ -65,7 +65,7 @@ class AccessControlService
         $this->write(function () use ($id) {
             $role = $this->role($id, true);
             if (in_array($role->name, self::CORE_ROLES, true)) {
-                throw ValidationException::withMessages(['role' => 'Core application roles cannot be deleted.']);
+                throw ValidationException::withMessages(['role' => __('api.coreRoleCannotDelete')]);
             }
             if (! $role->delete()) throw new RuntimeException('The role could not be deleted.');
         });
@@ -117,9 +117,9 @@ class AccessControlService
         foreach ($values as $index => $value) {
             $permission = is_int($value) ? $byId->get($value) : $byName->get($value);
             if (! $permission) {
-                $errors['permissions.'.$index] = 'The selected permission is unavailable for the API guard.';
+                $errors['permissions.'.$index] = __('api.permissionUnavailable');
             } elseif ($selected->has($permission->id)) {
-                $errors['permissions.'.$index] = 'The same permission cannot be selected more than once.';
+                $errors['permissions.'.$index] = __('api.duplicatePermission');
             } else {
                 $selected->put($permission->id, $permission);
             }
@@ -147,7 +147,7 @@ class AccessControlService
         } catch (UniqueConstraintViolationException $error) {
             if (! $savingName) throw $error;
             // A concurrent duplicate is still a field error, including archived names.
-            throw ValidationException::withMessages(['name' => 'The name has already been taken.']);
+            throw ValidationException::withMessages(['name' => __('api.nameTaken')]);
         } finally {
             // Spatie also invalidates inside its operations; repeat after commit/rollback.
             app(PermissionRegistrar::class)->forgetCachedPermissions();

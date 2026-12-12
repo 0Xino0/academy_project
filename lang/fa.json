@@ -1,0 +1,5 @@
+{
+    "(and :count more error)": "(و :count خطای دیگر)",
+    "(and :count more errors)": "(و :count خطای دیگر)",
+    "The given data was invalid.": "داده‌های واردشده معتبر نیستند."
+}

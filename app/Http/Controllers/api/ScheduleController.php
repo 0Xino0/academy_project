@@ -54,7 +54,7 @@ class ScheduleController extends Controller
         return $this->respond(function () use ($request, $term_id, $class_id) {
             $schedule = $this->schedules->save($term_id, $class_id, $request->validated());
 
-            return response()->json(['status' => true, 'message' => 'Schedule created successfully', 'schedule' => $schedule]);
+            return response()->json(['status' => true, 'message' => __('api.scheduleCreated'), 'schedule' => $schedule]);
         });
     }
 
@@ -63,7 +63,7 @@ class ScheduleController extends Controller
         return $this->respond(function () use ($request, $term_id, $class_id, $schedule_id) {
             $schedule = $this->schedules->save($term_id, $class_id, $request->validated(), $schedule_id);
 
-            return response()->json(['status' => true, 'message' => 'Schedule updated successfully', 'schedule' => $schedule]);
+            return response()->json(['status' => true, 'message' => __('api.scheduleUpdated'), 'schedule' => $schedule]);
         });
     }
 
@@ -72,13 +72,13 @@ class ScheduleController extends Controller
         return $this->respond(function () use ($term_id, $class_id, $schedule_id) {
             $this->schedules->delete($term_id, $class_id, $schedule_id);
 
-            return response()->json(['status' => true, 'message' => 'Schedule deleted successfully', 'schedule' => null]);
+            return response()->json(['status' => true, 'message' => __('api.scheduleDeleted'), 'schedule' => null]);
         });
     }
 
     private function listing($schedules)
     {
-        return response()->json(['status' => true, 'message' => 'Schedules fetched successfully', 'schedules' => $schedules]);
+        return response()->json(['status' => true, 'message' => __('api.scheduleList'), 'schedules' => $schedules]);
     }
 
     private function respond(callable $action)
@@ -90,7 +90,7 @@ class ScheduleController extends Controller
         } catch (Throwable $e) {
             report($e);
 
-            return response()->json(['status' => false, 'message' => 'Unable to process the schedule request'], 500);
+            return response()->json(['status' => false, 'message' => __('api.scheduleRequestFailed')], 500);
         }
     }
 }

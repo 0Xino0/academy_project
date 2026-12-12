@@ -33,7 +33,7 @@ class StudentRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'user_id.unique' => 'A student profile already exists. Update that profile instead.',
+            'user_id.unique' => __('api.studentProfileUpdateInstead'),
         ];
     }
 }

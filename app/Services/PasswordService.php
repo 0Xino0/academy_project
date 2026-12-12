@@ -14,7 +14,7 @@ class PasswordService
     {
         if (! Hash::check($data['current_password'], $user->password)) {
             throw ValidationException::withMessages([
-                'current_password' => 'Current password is incorrect.',
+                'current_password' => __('api.incorrectCurrentPassword'),
             ]);
         }
 
@@ -25,7 +25,7 @@ class PasswordService
 
         return response()->json([
             'status' => 'success',
-            'message' => 'Password changed successfully',
+            'message' => __('api.passwordChanged'),
         ]);
     }
 }

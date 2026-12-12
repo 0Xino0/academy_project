@@ -18,7 +18,7 @@ class CourseController extends Controller
         try {
             return response()->json([
                 'status' => true,
-                'message' => 'Courses retrieved successfully',
+                'message' => __('api.courseList'),
                 'data' => Course::all(),
             ]);
         } catch (Throwable $e) {
@@ -33,7 +33,7 @@ class CourseController extends Controller
 
             return response()->json([
                 'status' => true,
-                'message' => 'Course created successfully',
+                'message' => __('api.courseCreated'),
                 'data' => $course,
             ]);
         } catch (Throwable $e) {
@@ -48,7 +48,7 @@ class CourseController extends Controller
 
             return response()->json([
                 'status' => true,
-                'message' => 'Course retrieved successfully',
+                'message' => __('api.courseDetails'),
                 'data' => $course,
             ]);
         } catch (Throwable $e) {
@@ -63,7 +63,7 @@ class CourseController extends Controller
 
             return response()->json([
                 'status' => true,
-                'message' => 'Course updated successfully',
+                'message' => __('api.courseUpdated'),
                 'data' => $course,
             ]);
         } catch (Throwable $e) {
@@ -78,7 +78,7 @@ class CourseController extends Controller
 
             return response()->json([
                 'status' => true,
-                'message' => 'Course deleted successfully',
+                'message' => __('api.courseDeleted'),
             ]);
         } catch (Throwable $e) {
             return $this->failure($e);
@@ -100,7 +100,7 @@ class CourseController extends Controller
         if ($e instanceof ModelNotFoundException) {
             return response()->json([
                 'status' => false,
-                'message' => 'Course not found',
+                'message' => __('api.courseNotFound'),
             ], 404);
         }
 
@@ -108,7 +108,7 @@ class CourseController extends Controller
 
         return response()->json([
             'status' => false,
-            'message' => 'Unable to process the course request',
+            'message' => __('api.courseRequestFailed'),
         ], 500);
     }
 }

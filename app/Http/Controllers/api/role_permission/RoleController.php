@@ -17,7 +17,7 @@ class RoleController extends Controller
     public function index()
     {
         return $this->accessResponse(fn () => response()->json([
-            'status' => true, 'message' => 'Roles retrieved successfully', 'data' => $this->access->roles(),
+            'status' => true, 'message' => __('api.roleList'), 'data' => $this->access->roles(),
         ]));
     }
 
@@ -26,7 +26,7 @@ class RoleController extends Controller
         return $this->accessResponse(function () use ($request) {
             $role = $this->access->saveRole($request->validated());
             return response()->json([
-                'status' => true, 'message' => 'Role created successfully', 'data' => $role, 'role' => $role,
+                'status' => true, 'message' => __('api.roleCreated'), 'data' => $role, 'role' => $role,
             ]);
         });
     }
@@ -34,14 +34,14 @@ class RoleController extends Controller
     public function show(string $id)
     {
         return $this->accessResponse(fn () => response()->json([
-            'status' => true, 'message' => 'Role retrieved successfully', 'data' => $this->access->role($id),
+            'status' => true, 'message' => __('api.roleDetails'), 'data' => $this->access->role($id),
         ]));
     }
 
     public function update(RoleRequest $request, string $id)
     {
         return $this->accessResponse(fn () => response()->json([
-            'status' => true, 'message' => 'Role updated successfully',
+            'status' => true, 'message' => __('api.roleUpdated'),
             'data' => $this->access->saveRole($request->validated(), $id),
         ]));
     }
@@ -50,7 +50,7 @@ class RoleController extends Controller
     {
         return $this->accessResponse(function () use ($id) {
             $this->access->deleteRole($id);
-            return response()->json(['status' => true, 'message' => 'Role deleted successfully']);
+            return response()->json(['status' => true, 'message' => __('api.roleDeleted')]);
         });
     }
 
@@ -59,7 +59,7 @@ class RoleController extends Controller
         return $this->accessResponse(function () use ($id) {
             $role = $this->access->roleWithPermissions($id);
             return response()->json([
-                'status' => true, 'message' => 'Role permissions retrieved successfully', 'role' => $role,
+                'status' => true, 'message' => __('api.rolePermissions'), 'role' => $role,
                 'permissionsOfRole' => $role->permissions,
                 'permissonsOfRole' => $role->permissions, // Compatibility with the original response key.
                 'permissions' => $this->access->permissions(),
@@ -83,7 +83,7 @@ class RoleController extends Controller
             $role = $this->access->changePermissions($id, $request->validated('permissions'), $revoke);
             return response()->json([
                 'status' => true,
-                'message' => $revoke ? 'Permissions removed from role successfully' : 'Role permissions replaced successfully',
+                'message' => $revoke ? __('api.rolePermissionsRemoved') : __('api.rolePermissionsReplaced'),
                 'role' => $role, 'permissions' => $role->permissions,
             ]);
         });

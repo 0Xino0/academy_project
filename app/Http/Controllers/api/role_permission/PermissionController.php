@@ -16,14 +16,14 @@ class PermissionController extends Controller
     public function index()
     {
         return $this->accessResponse(fn () => response()->json([
-            'status' => true, 'message' => 'Permissions retrieved successfully', 'data' => $this->access->permissions(),
+            'status' => true, 'message' => __('api.permissionList'), 'data' => $this->access->permissions(),
         ]));
     }
 
     public function store(PermissionRequest $request)
     {
         return $this->accessResponse(fn () => response()->json([
-            'status' => true, 'message' => 'Permission created successfully',
+            'status' => true, 'message' => __('api.permissionCreated'),
             'data' => $this->access->savePermission($request->validated()),
         ]));
     }
@@ -31,14 +31,14 @@ class PermissionController extends Controller
     public function show(string $id)
     {
         return $this->accessResponse(fn () => response()->json([
-            'status' => true, 'message' => 'Permission retrieved successfully', 'data' => $this->access->permission($id),
+            'status' => true, 'message' => __('api.permissionDetails'), 'data' => $this->access->permission($id),
         ]));
     }
 
     public function update(PermissionRequest $request, string $id)
     {
         return $this->accessResponse(fn () => response()->json([
-            'status' => true, 'message' => 'Permission updated successfully',
+            'status' => true, 'message' => __('api.permissionUpdated'),
             'data' => $this->access->savePermission($request->validated(), $id),
         ]));
     }
@@ -47,7 +47,7 @@ class PermissionController extends Controller
     {
         return $this->accessResponse(function () use ($id) {
             $this->access->deletePermission($id);
-            return response()->json(['status' => true, 'message' => 'Permission deleted successfully']);
+            return response()->json(['status' => true, 'message' => __('api.permissionDeleted')]);
         });
     }
 }

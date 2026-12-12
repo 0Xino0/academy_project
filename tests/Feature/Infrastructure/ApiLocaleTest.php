@@ -60,4 +60,13 @@ class ApiLocaleTest extends TestCase
             ->assertHeader('Content-Language', 'fa')
             ->assertExactJson(['status' => false, 'message' => 'خطای سرور']);
     }
+
+    public function test_persian_routing_errors_and_welcome_page_have_localized_text(): void
+    {
+        $this->getJson('/api/v1/missing-test-route', ['Accept-Language' => 'fa'])
+            ->assertNotFound()->assertJsonPath('message', 'مسیر یا اطلاعات درخواستی پیدا نشد.');
+
+        $this->get('/?lang=fa')->assertOk()->assertSee('lang="fa" dir="rtl"', false)->assertSeeText('مستندات');
+        $this->get('/?lang=en')->assertOk()->assertSee('lang="en" dir="ltr"', false)->assertSeeText('Documentation');
+    }
 }

@@ -31,7 +31,7 @@ class RegistrationCatalogue
             try { $this->rules->assertClassAvailable($class); }
             catch (EnrollmentConflict $e) { continue; }
             $registered = $student && $class->registrations()->where('student_id', $student->id)->exists();
-            $reason = $registered ? 'You are already enrolled in this class.' : $blockedReason;
+            $reason = $registered ? __('api.alreadyEnrolled') : $blockedReason;
             if ($student && ! $registered && ! $reason) {
                 try { $this->rules->assertNoStudentConflict($student, $class); }
                 catch (EnrollmentConflict $e) { $reason = $e->getMessage(); }
@@ -50,7 +50,7 @@ class RegistrationCatalogue
                 'registration_block_reason' => $reason,
             ];
         }
-        return ['status' => true, 'message' => 'Active courses retrieved successfully', 'data' => $data,
+        return ['status' => true, 'message' => __('api.activeCourseList'), 'data' => $data,
             'registration_block_code' => $blockedCode, 'registration_block_reason' => $blockedReason];
     }
 }

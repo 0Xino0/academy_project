@@ -45,13 +45,13 @@ class AccountService
 
             if (! $owner->hasRole('student')) {
                 throw ValidationException::withMessages([
-                    'user_id' => 'The user must have the student role.',
+                    'user_id' => __('api.studentRoleRequired'),
                 ]);
             }
 
             if ($owner->student()->withTrashed()->exists()) {
                 throw ValidationException::withMessages([
-                    'user_id' => 'A student profile already exists for this user.',
+                    'user_id' => __('api.studentProfileExists'),
                 ]);
             }
 

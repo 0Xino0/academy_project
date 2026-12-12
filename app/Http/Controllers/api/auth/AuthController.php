@@ -29,7 +29,7 @@ class AuthController extends Controller
         }else{
             return response()->json([
                'status' => 'failed',
-               'message' => 'Invalid credentials'
+               'message' => __('api.invalidCredentials')
             ],401);
         }
 
@@ -76,7 +76,7 @@ class AuthController extends Controller
         auth()->logout();
         return response()->json([
             'status' => 'success',
-            'message' => 'Logged out successfully'
+            'message' => __('api.loggedOut')
         ], 200);
       }
 
@@ -98,7 +98,7 @@ class AuthController extends Controller
         } catch (JWTException $e) {
             return response()->json([
                 'status' => 'error',
-                'message' => 'Session expired or invalid. Please sign in again.',
+                'message' => __('api.sessionExpired'),
             ], 401);
         }
     }

@@ -26,7 +26,7 @@ class GradeController extends Controller
             $students = Student::with('user')->whereHas('registrations', fn ($query) => $query->where('class_id', $class->id))
                 ->orderBy('id')->get();
             return response()->json([
-                'status' => true, 'message' => 'Grades fetched successfully',
+                'status' => true, 'message' => __('api.gradeList'),
                 'class' => $class->load(['course', 'term', 'teacher.user'])->loadCount('registrations'),
                 'students' => $students,
                 'grades' => Grade::with('student.user')->where('class_id', $class->id)->orderBy('student_id')->get(),
@@ -37,7 +37,7 @@ class GradeController extends Controller
     public function storeOrUpdate(GradeRequest $request, string $class_id)
     {
         return $this->respond(fn () => response()->json([
-            'status' => true, 'message' => 'Grade stored successfully',
+            'status' => true, 'message' => __('api.gradeStored'),
             'grade' => $this->grades->save($request->user(), $class_id, [$request->validated()])->first(),
         ]));
     }
@@ -45,7 +45,7 @@ class GradeController extends Controller
     public function batchStoreOrUpdate(BatchGradeRequest $request, string $class_id)
     {
         return $this->respond(fn () => response()->json([
-            'status' => true, 'message' => 'Grades successfully submitted.',
+            'status' => true, 'message' => __('api.gradesSubmitted'),
             'grades' => $this->grades->save($request->user(), $class_id, $request->validated('grades')),
         ]));
     }
@@ -58,7 +58,7 @@ class GradeController extends Controller
             $grade = Grade::with(['student.user', 'class.teacher.user'])
                 ->where('class_id', $class->id)->where('student_id', auth()->user()->student->id)->first();
             return response()->json([
-                'status' => true, 'message' => $grade ? 'Grade fetched successfully' : 'A grade has not been recorded yet.',
+                'status' => true, 'message' => $grade ? __('api.gradeDetails') : __('api.gradeMissing'),
                 'grade' => $grade,
             ]);
         });
@@ -72,7 +72,7 @@ class GradeController extends Controller
             throw $error;
         } catch (Throwable $error) {
             report($error);
-            return response()->json(['status' => false, 'message' => 'Unable to process the grade request.'], 500);
+            return response()->json(['status' => false, 'message' => __('api.gradeRequestFailed')], 500);
         }
     }
 }

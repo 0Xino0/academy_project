@@ -20,7 +20,7 @@ class StudentController extends Controller
     public function index()
     {
         return $this->peopleResponse(fn () => response()->json([
-            'status' => true, 'message' => 'Students retrieved successfully',
+            'status' => true, 'message' => __('api.studentList'),
             'data' => Student::with('user')->orderBy('id')->get(),
         ]));
     }
@@ -30,7 +30,7 @@ class StudentController extends Controller
         return $this->peopleResponse(function () use ($class_id) {
             $this->authorize('viewStudents', ClassModel::findOrFail($class_id));
             return response()->json([
-                'status' => true, 'message' => 'Students retrieved successfully',
+                'status' => true, 'message' => __('api.studentList'),
                 'data' => Student::with('user')->whereHas('registrations', fn ($query) => $query->where('class_id', $class_id))
                     ->orderBy('id')->get(),
             ]);
@@ -43,7 +43,7 @@ class StudentController extends Controller
             $owner = User::findOrFail($request->user_id);
             $this->authorize('create', [Student::class, $owner]);
             return response()->json([
-                'status' => true, 'message' => 'Student created successfully',
+                'status' => true, 'message' => __('api.studentCreated'),
                 'data' => $this->accounts->createStudentProfile($owner, $request->validated()),
             ]);
         });
@@ -54,7 +54,7 @@ class StudentController extends Controller
         return $this->peopleResponse(function () use ($id) {
             $student = Student::with('user')->findOrFail($id);
             $this->authorize('view', $student);
-            return response()->json(['status' => true, 'message' => 'Student retrieved successfully', 'data' => $student]);
+            return response()->json(['status' => true, 'message' => __('api.studentDetails'), 'data' => $student]);
         });
     }
 
@@ -64,7 +64,7 @@ class StudentController extends Controller
             $this->authorize('viewStudents', ClassModel::findOrFail($class_id));
             $membership = fn ($query) => $query->where('class_id', $class_id);
             $student = Student::with(['user', 'registrations' => $membership])->whereHas('registrations', $membership)->findOrFail($student_id);
-            return response()->json(['status' => true, 'message' => 'Student retrieved successfully', 'data' => $student]);
+            return response()->json(['status' => true, 'message' => __('api.studentDetails'), 'data' => $student]);
         });
     }
 
@@ -80,7 +80,7 @@ class StudentController extends Controller
                 'mother_phone' => ['required', 'regex:/^(\+98)(9)[0-9]{9}$/'],
             ]);
             return response()->json([
-                'status' => true, 'message' => 'Student updated successfully',
+                'status' => true, 'message' => __('api.studentUpdated'),
                 'data' => $this->accounts->updateStudentProfile($student, $data),
             ]);
         });
@@ -90,7 +90,7 @@ class StudentController extends Controller
     {
         return $this->peopleResponse(function () use ($id) {
             $this->accounts->deleteStudentProfile(Student::findOrFail($id));
-            return response()->json(['status' => true, 'message' => 'Student profile deactivated; records retained.', 'error' => null]);
+            return response()->json(['status' => true, 'message' => __('api.studentDeactivated'), 'error' => null]);
         });
     }
 }

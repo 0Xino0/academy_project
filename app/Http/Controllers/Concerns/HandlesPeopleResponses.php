@@ -17,7 +17,7 @@ trait HandlesPeopleResponses
             throw $error;
         } catch (Throwable $error) {
             report($error);
-            return response()->json(['status' => false, 'message' => 'Unable to process the account or profile request.'], 500);
+            return response()->json(['status' => false, 'message' => __('api.profileRequestFailed')], 500);
         }
     }
 }

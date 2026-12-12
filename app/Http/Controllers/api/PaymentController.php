@@ -21,7 +21,7 @@ class PaymentController extends Controller
         return $this->enrollmentResponse(function () {
             $payments = Payment::with(['debt.registration.student.user', 'debt.registration.class.term'])->orderBy('id')->get();
             return response()->json([
-                'status' => true, 'message' => 'Payments retrieved successfully', 'data' => $payments,
+                'status' => true, 'message' => __('api.paymentList'), 'data' => $payments,
                 'recorded_total' => Money::decimal($payments->sum(fn ($payment) => Money::cents($payment->amount))),
             ]);
         });
@@ -33,7 +33,7 @@ class PaymentController extends Controller
             $debt = Debt::findOrFail($debt_id);
             $this->authorize('pay', $debt);
             $payment = $this->payments->record($debt, $request->validated('amount'));
-            return response()->json(['status' => true, 'message' => 'Payment amount recorded successfully', 'data' => $payment,
+            return response()->json(['status' => true, 'message' => __('api.paymentRecorded'), 'data' => $payment,
                 'remaining_debt' => $payment->debt->remaining, 'is_paid' => $payment->debt->is_paid,
                 'is_settled' => $payment->debt->is_settled]);
         });
@@ -44,7 +44,7 @@ class PaymentController extends Controller
         return $this->enrollmentResponse(function () use ($payment_id) {
             $payment = Payment::findOrFail($payment_id);
             $this->authorize('view', $payment);
-            return response()->json(['status' => true, 'message' => 'Payment retrieved successfully',
+            return response()->json(['status' => true, 'message' => __('api.paymentDetails'),
                 'data' => $payment->load(['debt.registration.student.user', 'debt.registration.class.term'])]);
         });
     }

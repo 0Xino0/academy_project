@@ -28,7 +28,7 @@ class RegistrationService
                 $class = ClassModel::with(['term', 'teacher.user', 'schedules'])->where('term_id', $termId)
                     ->lockForUpdate()->findOrFail($classId);
                 if ($class->registrations()->where('student_id', $student->id)->exists()) {
-                    throw new EnrollmentConflict('already_registered', 'You are already enrolled in this class.');
+                    throw new EnrollmentConflict('already_registered', __('api.alreadyEnrolled'));
                 }
                 $this->rules->assertNoPreviousDebt($student);
                 $this->rules->assertClassAvailable($class);
@@ -40,7 +40,7 @@ class RegistrationService
                 return $registration->load('debt');
             }, 3);
         } catch (UniqueConstraintViolationException $e) {
-            throw new EnrollmentConflict('already_registered', 'An active enrollment already exists. Reload your classes.');
+            throw new EnrollmentConflict('already_registered', __('api.activeEnrollmentExists'));
         }
     }
 
@@ -57,11 +57,11 @@ class RegistrationService
             $registration = Registration::withTrashed()->lockForUpdate()->findOrFail($registrationId);
             if ($registration->trashed()) return $registration->load('debt');
             $debt = Debt::where('registration_id', $registration->id)->lockForUpdate()->first();
-            if (! $debt) throw new EnrollmentConflict('missing_billing_record', 'This enrollment has no billing record. Contact the academy.');
+            if (! $debt) throw new EnrollmentConflict('missing_billing_record', __('api.missingEnrollmentBill'));
             $policy = RegistrationSetting::whereKey(1)->lockForUpdate()->firstOrFail();
             $remaining = Money::cents($debt->remaining);
             if ($policy->cancellation_requires_settlement && $remaining > 0) {
-                throw new EnrollmentConflict('settlement_required', 'Full settlement is required before cancelling this enrollment.');
+                throw new EnrollmentConflict('settlement_required', __('api.settlementRequired'));
             }
             if (! $policy->cancellation_requires_settlement && $remaining > 0) {
                 $debt->waived_amount = Money::decimal(Money::cents($debt->waived_amount) + $remaining);

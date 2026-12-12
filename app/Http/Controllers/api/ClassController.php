@@ -63,7 +63,7 @@ class ClassController extends Controller
     public function store(ClassRequest $request, string $term_id)
     {
         return $this->respond(fn () => $this->single(
-            $this->classes->save($term_id, $request->validated()), 'Class created successfully'
+            $this->classes->save($term_id, $request->validated()), __('api.classCreated')
         ));
     }
 
@@ -103,7 +103,7 @@ class ClassController extends Controller
     public function update(ClassRequest $request, string $term_id, string $class_id)
     {
         return $this->respond(fn () => $this->single(
-            $this->classes->save($term_id, $request->validated(), $class_id), 'Class updated successfully'
+            $this->classes->save($term_id, $request->validated(), $class_id), __('api.classUpdated')
         ));
     }
 
@@ -112,18 +112,18 @@ class ClassController extends Controller
         return $this->respond(function () use ($term_id, $class_id) {
             app(\App\Services\AcademicDeletionService::class)->deleteClass($term_id, $class_id);
 
-            return response()->json(['status' => true, 'message' => 'Class deleted successfully', 'error' => null]);
+            return response()->json(['status' => true, 'message' => __('api.classDeleted'), 'error' => null]);
         });
     }
 
     private function listing($classes)
     {
-        return response()->json(['status' => true, 'message' => 'Data fetched successfully', 'classes' => $classes]);
+        return response()->json(['status' => true, 'message' => __('api.dataFetched'), 'classes' => $classes]);
     }
 
-    private function single(ClassModel $class, string $message = 'Data fetched successfully')
+    private function single(ClassModel $class, ?string $message = null)
     {
-        return response()->json(['status' => true, 'message' => $message, 'class' => $class]);
+        return response()->json(['status' => true, 'message' => $message ?? __('api.dataFetched'), 'class' => $class]);
     }
 
     private function respond(callable $action)
@@ -135,7 +135,7 @@ class ClassController extends Controller
         } catch (Throwable $e) {
             report($e);
 
-            return response()->json(['status' => false, 'message' => 'Unable to process the class request'], 500);
+            return response()->json(['status' => false, 'message' => __('api.classRequestFailed')], 500);
         }
     }
 }

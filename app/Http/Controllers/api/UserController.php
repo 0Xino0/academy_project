@@ -18,7 +18,7 @@ class UserController extends Controller
     public function index()
     {
         return $this->peopleResponse(fn () => response()->json([
-            'status' => true, 'message' => 'Users retrieved successfully', 'data' => User::with('roles')->orderBy('id')->get(),
+            'status' => true, 'message' => __('api.userList'), 'data' => User::with('roles')->orderBy('id')->get(),
         ]));
     }
 
@@ -27,7 +27,7 @@ class UserController extends Controller
         return $this->peopleResponse(function () use ($request) {
             $user = $this->accounts->create($request->validated(), 'teacher');
             return response()->json([
-                'status' => true, 'message' => 'User created successfully', 'data' => $user,
+                'status' => true, 'message' => __('api.userCreated'), 'data' => $user,
                 'role' => $user->getRoleNames(), 'teacher' => $user->teacher,
             ]);
         });
@@ -56,7 +56,7 @@ class UserController extends Controller
             ]);
             $user = $this->accounts->updateUser($user, $data);
             return response()->json([
-                'status' => true, 'message' => 'User updated successfully', 'data' => $user, 'roleOfUsers' => $user->getRoleNames(),
+                'status' => true, 'message' => __('api.userUpdated'), 'data' => $user, 'roleOfUsers' => $user->getRoleNames(),
             ]);
         });
     }
@@ -65,7 +65,7 @@ class UserController extends Controller
     {
         return $this->peopleResponse(function () use ($id) {
             $this->accounts->deleteUser(User::findOrFail($id));
-            return response()->json(['status' => true, 'message' => 'User deleted successfully']);
+            return response()->json(['status' => true, 'message' => __('api.userDeleted')]);
         });
     }
 }
